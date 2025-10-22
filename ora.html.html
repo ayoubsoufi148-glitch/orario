@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orario 5I | IISS Pacinotti</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-light: #8b5cf6;
+            --secondary: #06d6a0;
+            --accent: #f72585;
+            --dark: #1e1b2e;
+            --darker: #15121f;
+            --light: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .background-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.15;
+        }
+
+        .shape-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--primary);
+            top: -100px;
+            left: -100px;
+        }
+
+        .shape-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent);
+            bottom: -150px;
+            right: -100px;
+        }
+
+        .shape-3 {
+            width: 250px;
+            height: 250px;
+            background: var(--secondary);
+            top: 50%;
+            left: 60%;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, var(--primary-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .school-name {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .current-date {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .current-time {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .day-selector {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            gap: 8px;
+        }
+
+        .day-btn {
+            flex: 1;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 8px;
+            color: var(--light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            text-align: center;
+            box-shadow: var(--shadow);
+            font-size: 0.85rem;
+        }
+
+        .day-btn.active {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+        }
+
+        .day-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .day-btn i {
+            margin-right: 5px;
+            font-size: 0.9rem;
+        }
+
+        .current-lesson-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: slideUp 0.6s ease-out;
+            text-align: center;
+        }
+
+        .current-lesson-title {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .current-lesson-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+
+        .current-lesson-time {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+
+        .lesson-progress-container {
+            margin-top: 15px;
+        }
+
+        .lesson-progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .lesson-progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .lesson-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary-light));
+            border-radius: 4px;
+            width: 0%;
+            transition: width 1s linear;
+        }
+
+        .schedule-container {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 20px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .schedule-header {
+            padding: 18px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .schedule-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .lesson-count {
+            background: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .schedule {
+            padding: 10px 0;
+        }
+
+        .time-slot {
+            display: flex;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .time-slot:last-child {
+            border-bottom: none;
+        }
+
+        .time-slot::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .time-slot.current::before {
+            transform: scaleY(1);
+            background: var(--secondary);
+        }
+
+        .time {
+            flex: 0 0 90px;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .time-main {
+            font-size: 1rem;
+        }
+
+        .time-duration {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .subject-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-left: 15px;
+            border-left: 1px solid var(--glass-border);
+        }
+
+        .subject {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .room {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .current {
+            background: rgba(6, 214, 160, 0.1);
+            transform: scale(1.02);
+            margin: 0 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(6, 214, 160, 0.2);
+        }
+
+        .current .subject {
+            color: var(--secondary);
+        }
+
+        .past {
+            opacity: 0.6;
+        }
+
+        .next-up {
+            position: relative;
+        }
+
+        .next-up::after {
+            content: 'PROSSIMA';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .no-class {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+        }
+
+        .time-left {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            font-size: 0.75rem;
+            background: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .progress-text {
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--secondary);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            width: 100%;
+        }
+
+        .update-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .pulse {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--secondary);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(6, 214, 160, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(6, 214, 160, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(6, 214, 160, 0); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .day-btn span {
+                display: none;
+            }
+            
+            .day-btn i {
+                margin-right: 0;
+                font-size: 1.1rem;
+            }
+            
+            .time {
+                flex: 0 0 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="school-name">IISS "PACINOTTI" - SCAPATI</div>
+            <h1>Orario Classe 5I</h1>
+            <div class="current-date" id="current-date">Caricamento...</div>
+            <div class="current-time" id="current-time">--:--</div>
+        </header>
+        
+        <div class="current-lesson-card" id="current-lesson-card" style="display: none;">
+            <div class="current-lesson-title">LEZIONE IN CORSO</div>
+            <div class="current-lesson-name" id="current-lesson-name">--</div>
+            <div class="current-lesson-time" id="current-lesson-time">--:-- - --:--</div>
+            
+            <div class="lesson-progress-container">
+                <div class="lesson-progress-text">
+                    <span id="lesson-time-elapsed">0m</span>
+                    <span id="lesson-time-left">0m rimanenti</span>
+                </div>
+                <div class="lesson-progress-bar">
+                    <div class="lesson-progress-fill" id="lesson-progress-fill"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="day-selector" id="day-selector">
+            <!-- I pulsanti per i giorni verranno generati dinamicamente -->
+        </div>
+        
+        <div class="schedule-container">
+            <div class="schedule-header">
+                <div class="schedule-title">Lezioni di oggi</div>
+                <div class="lesson-count" id="lesson-count">0 lezioni</div>
+            </div>
+            <div class="schedule" id="schedule">
+                <div class="no-class">Caricamento orario...</div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-text" id="progress-text">Progresso giornata: 0%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <div>Creato per <strong>AYOUB SOUFI</strong> | Aggiornamento automatico in tempo reale</div>
+            <div class="update-info">
+                <div class="pulse"></div>
+                <span id="last-update">--:--:--</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Dati dell'orario scolastico basati sulla tabella fornita
+        const scheduleData = {
+            "lunedi": [
+                { time: "8:00-8:50", subject: "Nessuna lezione", room: "" },
+                { time: "8:50-9:50", subject: "Nessuna lezione", room: "" },
+                { time: "9:50-10:50", subject: "Nessuna lezione", room: "" },
+                { time: "10:50-11:50", subject: "Nessuna lezione", room: "" },
+                { time: "11:50-12:50", subject: "Nessuna lezione", room: "" },
+                { time: "12:50-13:45", subject: "Nessuna lezione", room: "" }
+            ],
+            "martedi": [
+                { time: "8:00-8:50", subject: "STORIA", room: "" },
+                { time: "8:50-9:50", subject: "ITALIANO", room: "" },
+                { time: "9:50-10:50", subject: "INGLESE", room: "" },
+                { time: "10:50-11:50", subject: "SISTEMI INFORMATICA", room: "" },
+                { time: "11:50-12:50", subject: "SCIENZE MOTORIE", room: "" },
+                { time: "12:50-13:45", subject: "INFORMATICA", room: "LAB_INFORM_C2" },
+                { time: "13:45-14:14", subject: "INFORMATICA", room: "LAB_INFORM_C2" }
+            ],
+            "mercoledi": [
+                { time: "8:00-8:50", subject: "ITALIANO", room: "" },
+                { time: "8:50-9:50", subject: "MATEMATICA", room: "" },
+                { time: "9:50-10:50", subject: "MATEMATICA", room: "" },
+                { time: "10:50-11:50", subject: "SISTEMI INFORMATICA", room: "LAB_INFORM_C3" },
+                { time: "11:50-12:50", subject: "SISTEMI INFORMATICA", room: "LAV_INFORMO_C3" },
+                { time: "12:50-13:45", subject: "INFORMATICA", room: "" },
+                { time: "13:45-14:14", subject: "INFORMATICA", room: "" }
+            ],
+            "giovedi": [
+                { time: "8:00-8:50", subject: "TPS INFORMATICA", room: "" },
+                { time: "8:50-9:50", subject: "TPS INFORMATICA", room: "" },
+                { time: "9:50-10:50", subject: "INFORMATICA", room: "LAB_INFORM_C2" },
+                { time: "10:50-11:50", subject: "INFORMATICA", room: "LAB_INFORM_C2" },
+                { time: "11:50-12:50", subject: "GPOI INFORMATICA", room: "LAB_TPS_INFORMATICA" },
+                { time: "12:50-13:45", subject: "GPOI INFORMATICA", room: "LAB_TPS_INFORMATICA" }
+            ],
+            "venerdi": [
+                { time: "8:00-8:50", subject: "SCIENZE MOTORIE", room: "PALESTRA-01" },
+                { time: "8:50-9:50", subject: "TPS INFORMATICA", room: "LAB_TPS_INFORMATICA" },
+                { time: "9:50-10:50", subject: "TPS INFORMATICA", room: "LAB_TPS_INFORMATICA" },
+                { time: "10:50-11:50", subject: "IRC", room: "" },
+                { time: "11:50-12:50", subject: "INGLESE", room: "" },
+                { time: "12:50-13:45", subject: "MATEMATICA", room: "" }
+            ],
+            "sabato": [
+                { time: "8:00-8:50", subject: "SISTEMI INFORMATICA", room: "" },
+                { time: "8:50-9:50", subject: "STORIA", room: "" },
+                { time: "9:50-10:50", subject: "GPOI INFORMATICA", room: "" },
+                { time: "10:50-11:50", subject: "ITALIANO", room: "" },
+                { time: "11:50-12:50", subject: "ITALIANO", room: "" },
+                { time: "12:50-13:45", subject: "INGLESE", room: "" }
+            ]
+        };
+
+        // Mappatura giorni in italiano
+        const daysMap = {
+            0: "domenica",
+            1: "lunedi",
+            2: "martedi",
+            3: "mercoledi",
+            4: "giovedi",
+            5: "venerdi",
+            6: "sabato"
+        };
+
+        // Mappatura giorni per visualizzazione
+        const displayDays = {
+            "lunedi": { name: "Lunedì", icon: "fas fa-sun" },
+            "martedi": { name: "Martedì", icon: "fas fa-cloud" },
+            "mercoledi": { name: "Mercoledì", icon: "fas fa-cloud-sun" },
+            "giovedi": { name: "Giovedì", icon: "fas fa-cloud-rain" },
+            "venerdi": { name: "Venerdì", icon: "fas fa-bolt" },
+            "sabato": { name: "Sabato", icon: "fas fa-star" }
+        };
+
+        // Variabile per memorizzare la lezione corrente
+        let currentLesson = null;
+
+        // Funzione per formattare la data
+        function formatDate(date) {
+            const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+            return date.toLocaleDateString('it-IT', options);
+        }
+
+        // Funzione per ottenere il giorno corrente
+        function getCurrentDay() {
+            const now = new Date();
+            return daysMap[now.getDay()];
+        }
+
+        // Funzione per verificare se un orario è nel passato, presente o futuro
+        function getTimeStatus(startTime, endTime) {
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes(); // Minuti dall'inizio del giorno
+            
+            // Converti gli orari in minuti
+            const [startHour, startMinute] = startTime.split(':').map(Number);
+            const [endHour, endMinute] = endTime.split(':').map(Number);
+            
+            const startTotal = startHour * 60 + startMinute;
+            const endTotal = endHour * 60 + endMinute;
+            
+            if (currentTime < startTotal) {
+                return 'future';
+            } else if (currentTime >= startTotal && currentTime <= endTotal) {
+                return 'current';
+            } else {
+                return 'past';
+            }
+        }
+
+        // Funzione per calcolare il tempo rimanente per una lezione
+        function getTimeLeft(endTime) {
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            const [endHour, endMinute] = endTime.split(':').map(Number);
+            const endTotal = endHour * 60 + endMinute;
+            
+            const timeLeft = endTotal - currentTime;
+            
+            if (timeLeft <= 0) return "Terminata";
+            
+            const hours = Math.floor(timeLeft / 60);
+            const minutes = timeLeft % 60;
+            
+            if (hours > 0) {
+                return `${hours}h ${minutes}m`;
+            } else {
+                return `${minutes}m`;
+            }
+        }
+
+        // Funzione per calcolare la durata di una lezione
+        function getDuration(startTime, endTime) {
+            const [startHour, startMinute] = startTime.split(':').map(Number);
+            const [endHour, endMinute] = endTime.split(':').map(Number);
+            
+            const startTotal = startHour * 60 + startMinute;
+            const endTotal = endHour * 60 + endMinute;
+            
+            return endTotal - startTotal;
+        }
+
+        // Funzione per calcolare il progresso della lezione corrente
+        function calculateLessonProgress(startTime, endTime) {
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            const [startHour, startMinute] = startTime.split(':').map(Number);
+            const [endHour, endMinute] = endTime.split(':').map(Number);
+            
+            const startTotal = startHour * 60 + startMinute;
+            const endTotal = endHour * 60 + endMinute;
+            
+            if (currentTime < startTotal) return 0;
+            if (currentTime > endTotal) return 100;
+            
+            return ((currentTime - startTotal) / (endTotal - startTotal)) * 100;
+        }
+
+        // Funzione per calcolare il progresso della giornata
+        function calculateDayProgress(daySchedule) {
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            if (!daySchedule || daySchedule.length === 0) return 0;
+            
+            const firstLesson = daySchedule[0];
+            const lastLesson = daySchedule[daySchedule.length - 1];
+            
+            const [firstStartHour, firstStartMinute] = firstLesson.time.split('-')[0].split(':').map(Number);
+            const [lastEndHour, lastEndMinute] = lastLesson.time.split('-')[1].split(':').map(Number);
+            
+            const dayStart = firstStartHour * 60 + firstStartMinute;
+            const dayEnd = lastEndHour * 60 + lastEndMinute;
+            
+            if (currentTime < dayStart) return 0;
+            if (currentTime > dayEnd) return 100;
+            
+            return ((currentTime - dayStart) / (dayEnd - dayStart)) * 100;
+        }
+
+        // Funzione per aggiornare la card della lezione corrente
+        function updateCurrentLessonCard(daySchedule) {
+            const currentLessonCard = document.getElementById('current-lesson-card');
+            const currentLessonName = document.getElementById('current-lesson-name');
+            const currentLessonTime = document.getElementById('current-lesson-time');
+            const lessonProgressFill = document.getElementById('lesson-progress-fill');
+            const lessonTimeElapsed = document.getElementById('lesson-time-elapsed');
+            const lessonTimeLeft = document.getElementById('lesson-time-left');
+            
+            // Trova la lezione corrente
+            currentLesson = null;
+            if (daySchedule) {
+                for (const lesson of daySchedule) {
+                    const [startTime, endTime] = lesson.time.split('-');
+                    const status = getTimeStatus(startTime, endTime);
+                    
+                    if (status === 'current' && !lesson.subject.includes("Nessuna lezione")) {
+                        currentLesson = lesson;
+                        break;
+                    }
+                }
+            }
+            
+            // Se c'è una lezione corrente, mostra la card
+            if (currentLesson) {
+                const [startTime, endTime] = currentLesson.time.split('-');
+                const progress = calculateLessonProgress(startTime, endTime);
+                const timeLeft = getTimeLeft(endTime);
+                
+                currentLessonName.textContent = currentLesson.subject;
+                currentLessonTime.textContent = `${startTime} - ${endTime}`;
+                lessonProgressFill.style.width = `${progress}%`;
+                
+                // Calcola tempo trascorso e rimanente
+                const now = new Date();
+                const currentTime = now.getHours() * 60 + now.getMinutes();
+                const [startHour, startMinute] = startTime.split(':').map(Number);
+                const [endHour, endMinute] = endTime.split(':').map(Number);
+                
+                const startTotal = startHour * 60 + startMinute;
+                const endTotal = endHour * 60 + endMinute;
+                
+                const elapsed = currentTime - startTotal;
+                const remaining = endTotal - currentTime;
+                
+                lessonTimeElapsed.textContent = `${elapsed}m`;
+                lessonTimeLeft.textContent = `${remaining}m rimanenti`;
+                
+                currentLessonCard.style.display = 'block';
+            } else {
+                currentLessonCard.style.display = 'none';
+            }
+        }
+
+        // Funzione per visualizzare l'orario di un giorno specifico
+        function displaySchedule(day) {
+            const scheduleContainer = document.getElementById('schedule');
+            const lessonCountElement = document.getElementById('lesson-count');
+            const progressFill = document.getElementById('progress-fill');
+            const progressText = document.getElementById('progress-text');
+            
+            const daySchedule = scheduleData[day];
+            
+            if (!daySchedule || daySchedule.length === 0) {
+                scheduleContainer.innerHTML = '<div class="no-class">Nessuna lezione oggi</div>';
+                lessonCountElement.textContent = '0 lezioni';
+                progressFill.style.width = '0%';
+                progressText.textContent = 'Progresso giornata: 0%';
+                updateCurrentLessonCard(null);
+                return;
+            }
+            
+            // Calcola il progresso della giornata
+            const progress = calculateDayProgress(daySchedule);
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `Progresso giornata: ${Math.round(progress)}%`;
+            
+            // Conta le lezioni (escludendo "Nessuna lezione")
+            const lessonCount = daySchedule.filter(lesson => !lesson.subject.includes("Nessuna lezione")).length;
+            lessonCountElement.textContent = `${lessonCount} lezioni`;
+            
+            let scheduleHTML = '';
+            let nextUpFound = false;
+            
+            daySchedule.forEach((lesson, index) => {
+                const [startTime, endTime] = lesson.time.split('-');
+                const status = getTimeStatus(startTime, endTime);
+                const duration = getDuration(startTime, endTime);
+                const timeLeft = getTimeLeft(endTime);
+                
+                let className = status;
+                if (status === 'future' && !nextUpFound && !lesson.subject.includes("Nessuna lezione")) {
+                    className += ' next-up';
+                    nextUpFound = true;
+                }
+                
+                scheduleHTML += `
+                    <div class="time-slot ${className}">
+                        <div class="time">
+                            <div class="time-main">${startTime}</div>
+                            <div class="time-duration">${duration} min</div>
+                        </div>
+                        <div class="subject-container">
+                            <div class="subject">${lesson.subject}</div>
+                            ${lesson.room ? `<div class="room">${lesson.room}</div>` : ''}
+                        </div>
+                        ${status === 'current' && !lesson.subject.includes("Nessuna lezione") ? 
+                          `<div class="time-left">${timeLeft}</div>` : ''}
+                    </div>
+                `;
+            });
+            
+            scheduleContainer.innerHTML = scheduleHTML;
+            
+            // Aggiorna la card della lezione corrente
+            updateCurrentLessonCard(daySchedule);
+        }
+
+        // Funzione per aggiornare la data e l'ora corrente
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('current-date').textContent = formatDate(now);
+            document.getElementById('current-time').textContent = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('last-update').textContent = now.toLocaleTimeString('it-IT');
+        }
+
+        // Funzione per creare i pulsanti di selezione giorno
+        function createDayButtons() {
+            const daySelector = document.getElementById('day-selector');
+            const currentDay = getCurrentDay();
+            
+            let buttonsHTML = '';
+            
+            for (const day in displayDays) {
+                const isActive = day === currentDay ? 'active' : '';
+                buttonsHTML += `
+                    <button class="day-btn ${isActive}" data-day="${day}">
+                        <i class="${displayDays[day].icon}"></i>
+                        <span>${displayDays[day].name}</span>
+                    </button>
+                `;
+            }
+            
+            daySelector.innerHTML = buttonsHTML;
+            
+            // Aggiungi event listener ai pulsanti
+            document.querySelectorAll('.day-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Rimuovi la classe active da tutti i pulsanti
+                    document.querySelectorAll('.day-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    
+                    // Aggiungi la classe active al pulsante cliccato
+                    this.classList.add('active');
+                    
+                    // Mostra l'orario del giorno selezionato
+                    const selectedDay = this.getAttribute('data-day');
+                    displaySchedule(selectedDay);
+                });
+            });
+        }
+
+        // Funzione per aggiornare automaticamente l'orario
+        function autoUpdate() {
+            const currentDay = getCurrentDay();
+            
+            // Aggiorna data e ora
+            updateDateTime();
+            
+            // Se il giorno corrente è attivo, aggiorna l'orario
+            const activeButton = document.querySelector('.day-btn.active');
+            if (activeButton && activeButton.getAttribute('data-day') === currentDay) {
+                displaySchedule(currentDay);
+            }
+        }
+
+        // Inizializzazione
+        document.addEventListener('DOMContentLoaded', function() {
+            // Crea i pulsanti per i giorni
+            createDayButtons();
+            
+            // Mostra l'orario del giorno corrente
+            const currentDay = getCurrentDay();
+            displaySchedule(currentDay);
+            
+            // Aggiorna data e ora
+            updateDateTime();
+            
+            // Aggiorna automaticamente ogni 10 secondi per un aggiornamento più fluido
+            setInterval(autoUpdate, 10000);
+        });
+    </script>
+</body>
+</html>
